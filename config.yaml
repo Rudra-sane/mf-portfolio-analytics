@@ -1,0 +1,131 @@
+# =============================================================
+# MF Portfolio Analytics — Business Configuration
+# =============================================================
+# This file controls ALL business assumptions.
+# Change a value here and re-run; no code changes needed.
+# DO NOT hard-code any of these values in Python files.
+# =============================================================
+
+database:
+  schema: analytics  # All tables and views live here, not in 'public'
+
+analysis:
+  initial_amount: 100000          # Starting portfolio value in INR (₹1,00,000)
+  rebalance_frequency: quarterly  # Options: none | monthly | quarterly | yearly
+  analysis_start_date: null       # null = use latest common launch date automatically (2019-09-11)
+                                  # Or set 'YYYY-MM-DD' to override (must cover Feb-Mar 2020)
+  trading_days_per_year: 252      # Standard assumption for Indian equity markets
+  ffill_limit_days: 5             # Maximum calendar days to forward-fill missing NAVs
+  rolling_windows_trading_days:   # Trading-day offsets for rolling return windows
+    - 21   # ~1 Month (1M)
+    - 63   # ~3 Months (3M)
+    - 126  # ~6 Months (6M)
+    - 252  # ~1 Year (1Y)
+  volatility_window_days: 90      # Trading days for rolling annualized volatility window
+
+# Annual risk-free rate used in the Sharpe ratio formula.
+# Sourced benchmarks:
+#   - Repo rate: 5.50% (raised Oct 2026, source: Business Standard 21 Oct 2026 / RBI)
+#   - 91-day T-bill cut-off: ~5.26% as of 27 Aug 2026 (source: RBI Current Rates page)
+# Sourced from RBI publications and monetary policy reviews.
+risk_free_rate: 0.055
+
+stress_period:
+  start: "2020-02-19"  # start of the global COVID fall (project definition)
+  end: "2020-03-23"    # Trough of COVID market fall
+
+sip:
+  monthly_amount: 10000  # Monthly SIP amount in INR for the SIP simulation
+  start_date: null       # null = start on the first trading day of the analysis period;
+                         # or provide 'YYYY-MM-DD' to simulate a custom start date
+
+data_quality:
+  max_nav_gap_days: 5       # Flag gaps longer than this many calendar days
+  suspicious_jump_pct: 0.10 # Flag daily NAV moves above 10% as suspicious
+  stale_nav_days: 5         # Flag if latest NAV is more than 5 days old
+
+# =============================================================
+# FUNDS — Approved by user in Phase 1
+# =============================================================
+funds:
+  - scheme_code: 120716
+    scheme_name: "UTI Nifty 50 Index Fund - Direct Plan - Growth"
+    fund_house: "UTI Mutual Fund"
+    scheme_category: "Other Scheme - Index Funds"
+    asset_class: large_cap
+    is_benchmark: true
+
+  - scheme_code: 147622
+    scheme_name: "Motilal Oswal Nifty Midcap 150 Index Fund - Direct Plan - Growth"
+    fund_house: "Motilal Oswal Mutual Fund"
+    scheme_category: "Other Scheme - Index Funds"
+    asset_class: mid_cap
+    is_benchmark: false
+
+  - scheme_code: 118987
+    scheme_name: "HDFC Corporate Bond Fund - Direct Plan - Growth Option"
+    fund_house: "HDFC Mutual Fund"
+    scheme_category: "Debt Scheme - Corporate Bond Fund"
+    asset_class: debt
+    is_benchmark: false
+
+  - scheme_code: 119132
+    scheme_name: "HDFC Gold ETF Fund of Fund - Direct Plan - Growth Option"
+    fund_house: "HDFC Mutual Fund"
+    scheme_category: "Other Scheme - FoF Domestic"
+    asset_class: gold
+    is_benchmark: false
+
+# =============================================================
+# PORTFOLIOS — Weights match PROJECT_INFO.md Section 6
+# =============================================================
+portfolios:
+  - name: Conservative
+    description: "Low risk: heavy debt and gold, small equity allocation"
+    initial_amount: 100000
+    rebalance_frequency: quarterly
+    allocations:
+      - scheme_code: 120716  # Large-cap (Nifty 50)
+        target_weight: 0.20
+      - scheme_code: 147622  # Mid-cap
+        target_weight: 0.00
+      - scheme_code: 118987  # Debt
+        target_weight: 0.65
+      - scheme_code: 119132  # Gold
+        target_weight: 0.15
+
+  - name: Balanced
+    description: "Medium risk: balanced mix of equity, debt and gold"
+    initial_amount: 100000
+    rebalance_frequency: quarterly
+    allocations:
+      - scheme_code: 120716  # Large-cap (Nifty 50)
+        target_weight: 0.35
+      - scheme_code: 147622  # Mid-cap
+        target_weight: 0.20
+      - scheme_code: 118987  # Debt
+        target_weight: 0.30
+      - scheme_code: 119132  # Gold
+        target_weight: 0.15
+
+  - name: Aggressive
+    description: "High risk: heavy equity, minimal debt"
+    initial_amount: 100000
+    rebalance_frequency: quarterly
+    allocations:
+      - scheme_code: 120716  # Large-cap (Nifty 50)
+        target_weight: 0.40
+      - scheme_code: 147622  # Mid-cap
+        target_weight: 0.45
+      - scheme_code: 118987  # Debt
+        target_weight: 0.05
+      - scheme_code: 119132  # Gold
+        target_weight: 0.10
+
+  - name: Benchmark
+    description: "100% Nifty 50 index fund — comparison yardstick"
+    initial_amount: 100000
+    rebalance_frequency: none
+    allocations:
+      - scheme_code: 120716  # Benchmark Fund
+        target_weight: 1.00

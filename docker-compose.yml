@@ -1,0 +1,41 @@
+# Docker Compose for local development
+#
+# Starts Postgres 16 on port 5432 with a named volume so data
+# survives restarts.
+#
+# Usage:
+#   docker compose up -d          # start in background
+#   docker compose logs postgres  # view logs
+#   docker compose down           # stop (data is preserved)
+#   docker compose down -v        # stop AND wipe all data (fresh start)
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: mf_analytics_pg
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mf_analytics
+    ports:
+      # 5433 on your Windows host -> 5432 inside the container
+      # Bound to 127.0.0.1 so it only accepts local connections from this machine
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # Named volume: data persists between restarts.
+      # 'docker compose down -v' deletes it completely.
+      - mf_analytics_data:/var/lib/postgresql/data
+      # Init script: sets the postgres password on first boot.
+      # Needed on Windows where Docker Desktop does not always apply
+      # POSTGRES_PASSWORD from environment on first volume init.
+      - ./docker/init-password.sql:/docker-entrypoint-initdb.d/01-init-password.sql
+    healthcheck:
+      # pg_isready exits 0 when Postgres is ready to accept connections
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mf_analytics"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s   # give Postgres time to initialise on first boot
+
+volumes:
+  mf_analytics_data:

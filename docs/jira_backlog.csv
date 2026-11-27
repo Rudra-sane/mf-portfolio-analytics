@@ -1,0 +1,34 @@
+Issue Type,Issue key,Summary,Description,Priority,Story Points,Epic Link,Status
+Epic,MF-1,Phase 0: Environment & Infrastructure Setup,Establish reproducible local development environment with Python 3.11 virtualenv and PostgreSQL 16 container,High,5,Infrastructure,Done
+Story,MF-2,Docker Compose PostgreSQL Setup,Configure docker-compose.yml running Postgres 16 on port 5433 with persistent volume and init-password.sql,High,3,MF-1,Done
+Story,MF-3,Environment Configuration & Safety Guards,Create config.yaml and .env loader with host/schema safety guards to block remote test execution,High,2,MF-1,Done
+Epic,MF-4,Phase 1: AMFI API Discovery & Fund Selection,Identify and validate 4 direct-growth mutual funds from mfapi.in across large-cap mid-cap debt and gold,High,5,Data Sourcing,Done
+Story,MF-5,API Schema & Connectivity Verification,Build search scripts to query mfapi.in API and verify JSON response format and date ordering,Medium,3,MF-4,Done
+Story,MF-6,Constituent Fund Selection & Approval,Select UTI Nifty 50 (120716) Motilal Midcap 150 (147622) HDFC Corporate Bond (118987) and HDFC Gold ETF FoF (119132),High,2,MF-4,Done
+Epic,MF-7,Phase 2: Data Ingestion & Storage Architecture,Implement schema DDL and idempotent incremental ingestion pipeline,High,8,Data Engineering,Done
+Story,MF-8,PostgreSQL Schema & Tables DDL,Author sql/01_schema.sql defining analytics schema tables funds nav_history portfolios weights and runs,High,3,MF-7,Done
+Story,MF-9,Incremental NAV Ingest Module,Develop pipeline/ingest.py fetching only missing dates per fund and recording runs in pipeline_runs,High,5,MF-7,Done
+Epic,MF-10,Phase 3: Automated Data Quality Engine,Implement 9 deterministic data quality assertions across Critical High and Medium tiers,High,8,Data Quality,Done
+Story,MF-11,API & Allocation Critical Guards,Implement check_api_reachable and check_weights_sum_to_one halting on critical errors,High,3,MF-10,Done
+Story,MF-12,Time-Series Integrity & Anomaly Checks,Implement checks for duplicate dates non-positive NAVs stale data and real AMFI holiday gaps/jumps,Medium,5,MF-10,Done
+Epic,MF-13,Phase 4: Quantitative Portfolio Valuation Engine,Build quarterly rebalancing simulation engine computing daily valuations from 2019-09-11 to 2026-11-09,High,13,Quant Engine,Done
+Story,MF-14,Price Matrix & Calendar Date Alignment,Align 4 fund time-series onto union date spine with up to 5-day forward fill for market closures,High,5,MF-13,Done
+Story,MF-15,Quarterly Unit Rebalancing Logic,Implement quarterly unit resets on first trading day of Jan/Apr/Jul/Oct and evaluate rebalance day values with prior units,High,5,MF-13,Done
+Story,MF-16,Independent Mathematical Reconciliation (Check 9),Implement closed-form independent recalculation V_t = V_base * sum(w_i * NAV_t / NAV_base) to verify valuation integrity,High,3,MF-13,Done
+Epic,MF-17,Phase 5: PostgreSQL Analytical Reporting Views,Compile 11 database views for daily returns rolling horizons drawdowns Sharpe and SIP simulation,High,8,Analytics,Done
+Story,MF-18,Return Horizon & Volatility Views,Author v_portfolio_daily_returns v_portfolio_rolling_returns and v_portfolio_rolling_volatility,High,3,MF-17,Done
+Story,MF-19,Scorecard Stress Period & SIP Views,Author v_portfolio_summary v_stress_period_performance and v_sip_simulation,High,5,MF-17,Done
+Epic,MF-20,Phase 6: Reporting Dashboards & Excel Delivery,Create interactive Streamlit dashboard and formatted weekly Excel executive report,High,8,Reporting,Done
+Story,MF-21,Streamlit Multi-Page Analytics Dashboard,Build 4-page Streamlit application (Summary Risk Data Health SIP) reading from st.secrets or env with @st.cache_data,High,5,MF-20,Done
+Story,MF-22,Weekly Formatted Excel Report Generator,Develop pipeline/report.py generating multi-tab Excel workbook with PASS/WARN/FAIL styling and native column chart,Medium,3,MF-20,Done
+Epic,MF-23,Phase 7: Orchestration Observability & CI Automation,Implement run-all orchestrator GitHub Actions CI workflow and scheduling docs,High,8,DevOps,Done
+Story,MF-24,Pipeline CLI Run-All Orchestrator,Develop cmd_run_all in pipeline/cli.py linking single run_id across ingest and quality audits with exit code 1 on failure,High,3,MF-23,Done
+Story,MF-25,GitHub Actions CI Pipeline,Create .github/workflows/ci.yml running ruff and pytest with PostgreSQL service container on dynamic PGPORT,High,3,MF-23,Done
+Story,MF-26,System Architecture & Scheduling Documentation,Author docs/ARCHITECTURE.md docs/DATA_DICTIONARY.md docs/METRICS.md and task scheduler instructions,Medium,2,MF-23,Done
+Epic,MF-27,Phase 8: Analytics Reporting & Portfolio Findings,Build comprehensive reporting documentation and analyze quantitative portfolio findings,High,5,Reporting,To Do
+Story,MF-28,Power BI Build Guide & DAX Specifications,Author docs/POWERBI_GUIDE.md detailing CSV loads star schema relationship modeling and DAX measures,Medium,2,MF-27,To Do
+Story,MF-29,Quantitative Portfolio Findings & Technical Analysis,Draft comprehensive analysis detailing risk-return trade-offs market anomalies and mathematical formulas,High,3,MF-27,To Do
+Epic,MF-30,Phase 9: Cloud Deployment & Production Automation,Deploy analytics schema to Supabase configure Streamlit Community Cloud and automate daily GitHub Actions bot,High,8,Cloud Deployment,To Do
+Story,MF-31,Supabase Managed PostgreSQL Deployment,Apply 01_schema.sql and 02_views.sql to Supabase PostgreSQL using secure session pooler URL,High,3,MF-30,To Do
+Story,MF-32,Streamlit Community Cloud Deployment,Deploy dashboard to Streamlit Cloud configuring DATABASE_URL in secrets.toml with zero code changes,Medium,2,MF-30,To Do
+Story,MF-33,Automated Daily Ingestion & Git Commit Bot,Enable scheduled cron in .github/workflows/pipeline.yml to fetch daily NAVs and commit back updated exports,High,3,MF-30,To Do

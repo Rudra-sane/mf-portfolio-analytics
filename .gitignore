@@ -1,0 +1,43 @@
+# =============================================================
+# .gitignore for MF Portfolio Analytics
+# =============================================================
+
+# --- Secrets (NEVER commit these) ---
+.env
+.streamlit/secrets.toml
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+
+# --- Generated outputs ---
+# Keep output directory structure in git via .gitkeep
+exports/*
+!exports/.gitkeep
+reports/*
+!reports/.gitkeep
+logs/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- API cache (local only) ---
+.cache/
