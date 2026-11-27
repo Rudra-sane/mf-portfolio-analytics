@@ -144,7 +144,6 @@ python -m pipeline.cli run-all         # Execute full end-to-end orchestrator wi
 - [Metric Definitions & Worked Quantitative Calculations](docs/METRICS.md)
 - [Quantitative Portfolio Findings](docs/FINDINGS.md)
 - [Job Scheduling & Operational Runbook](docs/SCHEDULING.md)
-- [JIRA Agile Backlog Import](docs/jira_backlog.csv)
 
 ---
 
